@@ -22,6 +22,9 @@ frontend/wailsjs/
 *.out
 vendor/
 
+# Archives
+*.zip
+
 # OS
 .DS_Store
 Thumbs.db
@@ -39,3 +42,6 @@ Desktop.ini
 .env.local
 
 claude.md
+
+docs/
+skills/

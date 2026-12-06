@@ -1,0 +1,266 @@
+/* ============================================================
+   Data Recovery Master — Shell & 3-Theme Harmonization
+   Unifies dark (暗黑) / light (明亮) / pro (专业) tokens across
+   both the new navigation shell and Workbench / Recovery / Modals.
+   All separators use box-shadow: inset (no single-side borders).
+   ============================================================ */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-base: #0f1117;
+  --bg-surface: #1a1d2e;
+  --bg-surface-2: #1e2340;
+  --bg-elevated: #232844;
+  --bg-inset: #0d1020;
+  --bg-base-gradient: radial-gradient(1100px 520px at 55% -120px, rgba(0, 212, 255, 0.06), transparent 62%), #0f1117;
+
+  --border: rgba(0, 212, 255, 0.14);
+  --border-strong: rgba(0, 212, 255, 0.26);
+  --border-accent: rgba(0, 212, 255, 0.5);
+
+  --text: #e2e8f0;
+  --text-muted: #7f8ea3;
+  --text-subtle: rgba(148, 163, 184, 0.6);
+  --text-inverse: #0f1117;
+
+  --accent: #00d4ff;
+  --accent-hover: #33ddff;
+  --accent-active: #00a8cc;
+  --accent-soft: rgba(0, 212, 255, 0.12);
+  --accent-border: rgba(0, 212, 255, 0.38);
+  --accent-gradient: linear-gradient(90deg, #00d4ff 0%, #0099cc 100%);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-base: #f0f4f8;
+  --bg-surface: #ffffff;
+  --bg-surface-2: #e8eef5;
+  --bg-elevated: #dde7f3;
+  --bg-inset: #e2eaf4;
+  --bg-base-gradient: radial-gradient(1100px 520px at 55% -120px, rgba(37, 99, 235, 0.05), transparent 62%), #f0f4f8;
+
+  --border: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.16);
+  --border-accent: rgba(37, 99, 235, 0.42);
+
+  --text: #111827;
+  --text-muted: #4b6280;
+  --text-subtle: #7c8ea6;
+  --text-inverse: #ffffff;
+
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-active: #1e40af;
+  --accent-soft: rgba(37, 99, 235, 0.10);
+  --accent-border: rgba(37, 99, 235, 0.36);
+  --accent-gradient: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+}
+
+:root[data-theme="pro"] {
+  color-scheme: light;
+  --bg-base: #f5f6fa;
+  --bg-surface: #ffffff;
+  --bg-surface-2: #f0f2f5;
+  --bg-elevated: #e5e8ef;
+  --bg-inset: #eaecf2;
+  --bg-base-gradient: #f5f6fa;
+
+  --border: rgba(26, 26, 46, 0.09);
+  --border-strong: rgba(26, 26, 46, 0.18);
+  --border-accent: rgba(30, 111, 241, 0.42);
+
+  --text: #1a1a2e;
+  --text-muted: #6b7280;
+  --text-subtle: #9ca3af;
+  --text-inverse: #ffffff;
+
+  --accent: #1e6ff1;
+  --accent-hover: #165cd4;
+  --accent-active: #114bb3;
+  --accent-soft: rgba(30, 111, 241, 0.10);
+  --accent-border: rgba(30, 111, 241, 0.36);
+  --accent-gradient: linear-gradient(135deg, #1e6ff1 0%, #1454c4 100%);
+
+  --success: #0f8a4f;
+  --success-soft: rgba(15, 138, 79, 0.10);
+  --success-border: rgba(15, 138, 79, 0.32);
+  --warning: #b56b00;
+  --warning-soft: rgba(181, 107, 0, 0.10);
+  --warning-border: rgba(181, 107, 0, 0.32);
+  --danger: #dc2626;
+  --danger-soft: rgba(220, 38, 38, 0.10);
+  --danger-border: rgba(220, 38, 38, 0.38);
+  --info: #1e6ff1;
+
+  --shadow-sm:
+    0 1px 0 rgba(255, 255, 255, 0.7) inset,
+    0 1px 2px rgba(20, 32, 56, 0.06);
+  --shadow-md:
+    0 1px 0 rgba(255, 255, 255, 0.85) inset,
+    0 2px 4px rgba(20, 32, 56, 0.04),
+    0 8px 24px rgba(20, 32, 56, 0.08);
+  --shadow-lg:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 4px 12px rgba(20, 32, 56, 0.06),
+    0 24px 60px rgba(20, 32, 56, 0.16);
+  --shadow-glow: 0 0 0 1px var(--accent-border), 0 8px 28px rgba(30, 111, 241, 0.16);
+}
+
+/* ============================================================
+   Desktop Shell Frame
+   ============================================================ */
+
+.drm-shell {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-base);
+  color: var(--text);
+}
+
+.drm-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.drm-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-base);
+}
+
+.drm-main > .workbench {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Hover transitions for interactive cards */
+.drm-card-interactive {
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease,
+    background-color 150ms ease;
+}
+
+.drm-card-interactive:hover {
+  border-color: var(--accent) !important;
+  transform: translateY(-1px);
+}
+
+/* Responsive grids for new pages */
+.drm-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.drm-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.drm-tool-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.drm-disk-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.drm-phys-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 1120px) {
+  .drm-disk-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .drm-tool-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .drm-phys-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .drm-cat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .drm-two-col {
+    grid-template-columns: 1fr;
+  }
+  .drm-disk-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Animations */
+@keyframes drm-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes drm-orbit-spin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes drm-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes drm-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.14);
+    opacity: 0.72;
+  }
+}
+
+@keyframes drm-modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -59,7 +59,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: "1.22"
+          go-version-file: go.mod
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -99,7 +99,8 @@ jobs:
           set -o pipefail
 
           # 动态拼 ldflags：基础 repo 信息 + 可选的 EmbeddedPublicKey（base64 PEM）
-          LDFLAGS="-X main.updateRepoOwner=${{ github.repository_owner }} -X main.updateRepoName=${{ github.event.repository.name }}"
+          # v2.8.47 后 updateRepoOwner/updateRepoName 已迁至 data-recovery/cmd/data-recovery 包
+          LDFLAGS="-X data-recovery/cmd/data-recovery.updateRepoOwner=${{ github.repository_owner }} -X data-recovery/cmd/data-recovery.updateRepoName=${{ github.event.repository.name }} -X data-recovery/internal/updater.Version=${{ github.ref_name }}"
           if [ -n "$PUBKEY_B64" ]; then
             # 直接把 base64 作为 ldflags 值（无 newline，ldflags 友好）
             # 客户端 verify_release.go 在使用时 base64 decode 回 PEM
@@ -324,7 +325,8 @@ jobs:
             #    （需要 OpenSSL 1.1.1+；Windows 用 git-bash / WSL）
             openssl pkeyutl -verify \
               -pubin -inkey release_pubkey.pem \
-              -rawin -in SHA256SUMS.txt \
+              -rawin \
+              -in SHA256SUMS.txt \
               -sigfile SHA256SUMS.txt.sig
             ```
 

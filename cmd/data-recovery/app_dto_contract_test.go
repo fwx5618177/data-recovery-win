@@ -6,15 +6,9 @@ import (
 	"testing"
 )
 
-// 本文件锁住 main-package 私有 DTO 的 JSON 字段名契约。
-//
-// 为什么必须留 root：这 14 个 DTO（EncryptedVolumeInfo / APFSSnapshotInfo /
-// DiscoveredNAS / ... ）定义在 app.go 的 package main，无法被外部测试目录
-// import（Go 禁止 import package main）。
-//
-// 绝大部分 IPC DTO 测试已搬到 tests/dtocontract/contract_test.go。本文件只
-// 处理无法搬走的那部分。如果未来把 App 重构进 internal/app 包，本文件可一并
-// 删除合并。
+// 本文件锁住 appcore 包私有 IPC DTO 的 JSON 字段名契约，
+// 防止 Go 字段漏写 json tag 导致前端读到 undefined 或 PascalCase 漂移。
+// 其余跨包 IPC DTO 契约测试在 tests/dtocontract/contract_test.go。
 func TestMainPackageIPCDTOsHaveJSONTags(t *testing.T) {
 	type sample struct {
 		name string

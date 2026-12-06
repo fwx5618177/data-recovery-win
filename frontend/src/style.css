@@ -2037,7 +2037,6 @@ body { word-break: break-word; overflow-wrap: anywhere; }
   padding: 12px 14px 12px 14px;
   background: var(--bg-surface);
   border: 1px solid var(--border);
-  box-shadow: inset 3px 0 0 0 var(--accent);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
   font-size: var(--text-sm);
@@ -2125,10 +2124,10 @@ body { word-break: break-word; overflow-wrap: anywhere; }
 }
 .toast__close:hover { background: var(--bg-surface-2); color: var(--text); }
 
-/* level 变体：换 border 左条颜色 + icon 容器色 */
-.toast--success { border-left-color: var(--success); }
+/* level 变体：四边等宽语义边框 + icon 容器色（禁用单边 border） */
+.toast--success { border-color: var(--success-border); }
 .toast--success .toast__icon { background: var(--success-soft); color: var(--success); }
-.toast--warning { border-left-color: var(--warning); }
+.toast--warning { border-color: var(--warning-border); }
 .toast--warning .toast__icon { background: var(--warning-soft); color: var(--warning); }
-.toast--error   { border-left-color: var(--danger); }
+.toast--error   { border-color: var(--danger-border); }
 .toast--error   .toast__icon { background: var(--danger-soft); color: var(--danger); }

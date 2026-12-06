@@ -5,6 +5,7 @@ package appcore
 import (
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"unsafe"
@@ -104,6 +105,21 @@ func ensureAdminPrivileges() (bool, error) {
 	return true, nil
 }
 
+// requestAdminElevation 由用户在 UI 中点击「立即授权提权」触发 UAC 提权。
+func requestAdminElevation() (bool, error) {
+	return ensureAdminPrivileges()
+}
+
+// openDiskPermissionSettings 在 Windows 上打开系统隐私与安全设置页。
+func openDiskPermissionSettings() error {
+	// #nosec G204 — 固定系统 URI，无用户输入
+	cmd := exec.Command("cmd", "/c", "start", "", "ms-settings:privacy")
+	if err := cmd.Start(); err != nil {
+		return fmt.Errorf("打开 Windows 系统设置失败: %w", err)
+	}
+	return nil
+}
+
 func joinWindowsArgs(args []string) string {
 	if len(args) == 0 {
 		return ""
@@ -118,9 +134,10 @@ func joinWindowsArgs(args []string) string {
 
 		escaped := strings.ReplaceAll(arg, `"`, `\"`)
 		if strings.ContainsAny(escaped, " \t\n\"") {
-			escaped = `"` + escaped + `"`
+			quoted = append(quoted, `"`+escaped+`"`)
+		} else {
+			quoted = append(quoted, escaped)
 		}
-		quoted = append(quoted, escaped)
 	}
 
 	return strings.Join(quoted, " ")

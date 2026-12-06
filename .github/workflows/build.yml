@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version: "1.22"
+          go-version-file: go.mod
 
       # main.go 的 //go:embed all:frontend/dist 在没跑过前端构建时会让 go build 失败，
       # 导致 vet/test/cross-compile 全挂。给一个占位目录满足 embed，不影响运行时语义
@@ -63,6 +63,28 @@ jobs:
       - name: Cross-compile smoke (all platforms)
         run: make verify-platforms
 
+  # 前端类型检查 + 单元测试 + 构建验证
+  frontend-check:
+    name: Frontend typecheck + test + build
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install pnpm
+        run: npm install -g pnpm
+      - name: Install frontend deps
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+      - name: Format check
+        working-directory: frontend
+        run: pnpm run format:check
+      - name: Typecheck and unit tests
+        working-directory: frontend
+        run: pnpm test
+
   # 真正的 Wails 构建矩阵 —— 与 release.yml 保持一致，尽早暴露平台特有问题
   wails-build:
     name: Wails ${{ matrix.name }}
@@ -92,7 +114,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: "1.22"
+          go-version-file: go.mod
 
       - name: Setup Node.js
         uses: actions/setup-node@v4

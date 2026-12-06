@@ -72,6 +72,52 @@ func ensureAdminPrivileges() (bool, error) {
 	return false, nil
 }
 
+// requestAdminElevation 由用户在 UI 中主动点击「立即授权提权」触发。
+// 与启动时 auto-sudo 不同：即使用户此前取消过授权或处于 dev 模式，也会显式弹出系统授权框。
+func requestAdminElevation() (bool, error) {
+	if isUnixRoot() {
+		return false, nil
+	}
+	exePath, err := os.Executable()
+	if err != nil {
+		return false, fmt.Errorf("无法定位本进程可执行文件: %w", err)
+	}
+
+	switch runtime.GOOS {
+	case "darwin":
+		return requestMacAdminExplicit(exePath)
+	case "linux":
+		relaunched, err := relaunchLinuxWithSudo(exePath)
+		if err != nil {
+			return false, err
+		}
+		if !relaunched {
+			return false, fmt.Errorf("未找到 pkexec 或 SUDO_ASKPASS，请在终端运行：sudo %s", exePath)
+		}
+		return true, nil
+	default:
+		return false, fmt.Errorf("当前平台 (%s) 暂不支持一键提权，请手动使用管理员权限启动", runtime.GOOS)
+	}
+}
+
+// openDiskPermissionSettings 打开系统磁盘权限授权界面。
+// macOS 直接跳转到「系统设置 → 隐私与安全性 → 完全磁盘访问权限」。
+func openDiskPermissionSettings() error {
+	switch runtime.GOOS {
+	case "darwin":
+		// #nosec G204 — 固定系统 URL scheme，无外部用户输入
+		cmd := exec.Command("open", "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")
+		if err := cmd.Start(); err != nil {
+			return fmt.Errorf("打开 macOS 系统设置失败: %w", err)
+		}
+		return nil
+	case "linux":
+		return fmt.Errorf("Linux 请使用 pkexec 或在终端运行 sudo 启动，或将当前用户加入 disk 用户组")
+	default:
+		return fmt.Errorf("当前平台 (%s) 无独立的磁盘隐私设置页", runtime.GOOS)
+	}
+}
+
 // isNonInteractiveContext 判断当前进程是否处于"不该弹 GUI / 不该自动重启"的环境。
 //
 // 三个独立信号任一满足即返回 true：
@@ -105,6 +151,25 @@ func isNonInteractiveContext() bool {
 	return false
 }
 
+func buildMacAdminScript(exePath string, args []string) string {
+	fullArgs := make([]string, 0, 1+len(args))
+	fullArgs = append(fullArgs, exePath)
+	fullArgs = append(fullArgs, args...)
+
+	var quoted strings.Builder
+	for i, a := range fullArgs {
+		if i > 0 {
+			quoted.WriteByte(' ')
+		}
+		quoted.WriteString(shellQuote(a))
+	}
+
+	return fmt.Sprintf(
+		`do shell script %s with administrator privileges`,
+		appleQuote("DATA_RECOVERY_NO_AUTO_SUDO=1 "+quoted.String()+" >/tmp/data-recovery.stdout 2>/tmp/data-recovery.stderr &"),
+	)
+}
+
 // relaunchMacWithAdmin 用 AppleScript 让 Finder 弹原生密码 / Touch ID 对话框。
 //
 // 关键约束：
@@ -113,22 +178,8 @@ func isNonInteractiveContext() bool {
 //   - 设置 DATA_RECOVERY_NO_AUTO_SUDO=1 防止子进程权限不足时再次循环 relaunch
 //   - 把当前命令行参数原样传过去
 func relaunchMacWithAdmin(exePath string) (bool, error) {
-	args := []string{exePath}
-	args = append(args, os.Args[1:]...)
-
-	// 把所有参数 shell-quote 后拼成 osascript 里的字符串
-	var quoted strings.Builder
-	for i, a := range args {
-		if i > 0 {
-			quoted.WriteByte(' ')
-		}
-		quoted.WriteString(shellQuote(a))
-	}
-
-	script := fmt.Sprintf(
-		`do shell script %s with administrator privileges`,
-		appleQuote("DATA_RECOVERY_NO_AUTO_SUDO=1 "+quoted.String()+" >/tmp/data-recovery.stdout 2>/tmp/data-recovery.stderr &"),
-	)
+	script := buildMacAdminScript(exePath, os.Args[1:])
+	// #nosec G204 — script 由当前可执行路径与 os.Args 经 shellQuote + appleQuote 转义生成
 	cmd := exec.Command("osascript", "-e", script)
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
@@ -140,6 +191,22 @@ func relaunchMacWithAdmin(exePath string) (bool, error) {
 		return false, nil // 让主进程继续以普通用户身份跑，IsAdmin() 会返回 false 让 UI 提示
 	}
 	return true, nil // 子进程已起，主进程退出
+}
+
+// requestMacAdminExplicit 显式响应 UI 按钮：用户取消或授权失败时返回明确错误供前端提示。
+func requestMacAdminExplicit(exePath string) (bool, error) {
+	script := buildMacAdminScript(exePath, os.Args[1:])
+	// #nosec G204 — script 由当前可执行路径与 os.Args 经 shellQuote + appleQuote 转义生成
+	cmd := exec.Command("osascript", "-e", script)
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		msg := strings.TrimSpace(string(out))
+		if strings.Contains(strings.ToLower(msg), "cancel") || strings.Contains(msg, "(-128)") {
+			return false, fmt.Errorf("已取消管理员授权")
+		}
+		return false, fmt.Errorf("管理员授权失败：%s", msg)
+	}
+	return true, nil
 }
 
 // relaunchLinuxWithSudo 优先 pkexec（PolicyKit GUI），退化到 sudo -A（需 SUDO_ASKPASS）。
