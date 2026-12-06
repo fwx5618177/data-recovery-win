@@ -7,6 +7,30 @@
 [![staticcheck](https://img.shields.io/badge/staticcheck-0%20warnings-green)]()
 [![gosec](https://img.shields.io/badge/gosec-0%20issues-green)]()
 
+<p align="center">
+  <img src="./assets/screenshots/01-home-light.png" alt="数据恢复大师 v2.9.0 主界面" width="100%" />
+</p>
+
+## 界面展示
+
+支持 **暗黑 / 明亮 / 专业 / 跟随系统** 四套主题、中英文切换与 `Cmd/Ctrl + K` 全局命令速查，覆盖本机磁盘、RAID、加密卷、NAS 与移动端全链路恢复：
+
+| 扫描与恢复工作台（NTFS + 深度雕刻 / 置信度评估） | 取证工具矩阵（暗黑主题） |
+| :---: | :---: |
+| <img src="./assets/screenshots/02-workbench.png" alt="扫描与恢复工作台" width="100%" /> | <img src="./assets/screenshots/03-forensics-dark.png" alt="取证工具暗黑主题" width="100%" /> |
+
+| 加密卷解锁扫描（VeraCrypt / LUKS / FileVault） | RAID 探测与只读虚拟重组（含降级缺盘重建） |
+| :---: | :---: |
+| <img src="./assets/screenshots/04-encrypted-unlock.png" alt="加密卷解锁扫描" width="100%" /> | <img src="./assets/screenshots/05-raid-assemble.png" alt="RAID 探测与虚拟重组" width="100%" /> |
+
+<details>
+<summary><b>更多界面：局域网 NAS 自动发现（mDNS）与 SMB / NFS 共享枚举</b></summary>
+<br />
+<p align="center">
+  <img src="./assets/screenshots/06-nas-discovery.png" alt="NAS 局域网自动发现与共享枚举" width="90%" />
+</p>
+</details>
+
 ---
 
 ## 下载安装
