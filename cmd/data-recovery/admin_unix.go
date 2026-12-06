@@ -112,7 +112,7 @@ func openDiskPermissionSettings() error {
 		}
 		return nil
 	case "linux":
-		return fmt.Errorf("Linux 请使用 pkexec 或在终端运行 sudo 启动，或将当前用户加入 disk 用户组")
+		return fmt.Errorf("请使用 pkexec 或在终端运行 sudo 启动，或将当前用户加入 disk 用户组（Linux）")
 	default:
 		return fmt.Errorf("当前平台 (%s) 无独立的磁盘隐私设置页", runtime.GOOS)
 	}

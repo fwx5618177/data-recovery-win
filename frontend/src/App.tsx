@@ -300,6 +300,7 @@ export default function App() {
       try {
         // @ts-ignore wails-generated module, exists at runtime / after wails generate module
         const appMod = await import('../wailsjs/go/appcore/App')
+        // @ts-ignore wails-generated module, exists at runtime / after wails generate module
         const rtMod = await import('../wailsjs/runtime/runtime')
         if (cancelled) return
         setWailsApp(appMod)
